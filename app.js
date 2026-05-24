@@ -26,12 +26,24 @@ app.post('/entries', (req, res) => {
   res.status(201).json(newRecord);
 });
 
-// PUT create
+// PUT update 
 app.put('/entries/:id', (req, res) => {
   const updatedRecord = {...req.body };
   const id = req.params.id;
-  db.update( ({entries}) => entries.forEach( (e, i) => {entries[i] = e.id === id ? updatedRecord : e}))  
-  res.status(200).json()
+  db.read();
+  const idx = db.data.entries.findIndex( e => e.id === id);
+  db.data.entries[idx] = updatedRecord; 
+  db.write();
+  res.status(200).json(true)
+});
+
+// DELETE delete
+app.delete('/entries/:id', (req, res) => {
+  const id = req.params.id;
+  db.read();
+  db.data.entries = db.data.entries.filter(e => e.id !== id);
+  db.write();
+  res.status(200).json(true)
 });
 
 app.listen(3000, () => console.log('Server running on port 3000'));
