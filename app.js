@@ -21,10 +21,17 @@ app.get('/entries', (req, res) => {
 
 // POST create
 app.post('/entries', (req, res) => {
-  // const newRecord = { ...req.body, id: crypto.randomUUID(), timestamp: Date.now() };
-  const newRecord = { ...req.body, id: crypto.randomUUID() };
+  const newRecord = { ...req.body, id: crypto.randomUUID(), created_at: new Date().toJSON() };
   db.update( ({entries}) => entries.push(newRecord) );
   res.status(201).json(newRecord);
+});
+
+// PUT create
+app.put('/entries/:id', (req, res) => {
+  const updatedRecord = {...req.body };
+  const id = req.params.id;
+  db.update( ({entries}) => entries.forEach( (e, i) => {entries[i] = e.id === id ? updatedRecord : e}))  
+  res.status(200).json()
 });
 
 app.listen(3000, () => console.log('Server running on port 3000'));
